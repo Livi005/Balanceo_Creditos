@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Datos generados
+data/resultados_simulacion.csv
+figures/*.png
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
