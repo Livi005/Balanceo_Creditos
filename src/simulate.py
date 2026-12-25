@@ -61,7 +61,7 @@ def simular_estudiante(
         # Calcular utilidad marginal actual de cada actividad disponible
         candidatas: list[tuple[float, Actividad]] = []
         for act in disponibles:
-            if tiempo_usado + act.esfuerzo > tiempo_disponible:
+            if tiempo_usado + act.esfuerzo > tiempo_disponible + 1e-9:
                 continue
             u = utilidad(act, creditos[act.id], perfil, memes_hechos)
             if ruido > 0:

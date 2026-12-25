@@ -9,3 +9,4 @@ nbformat>=5.10
 tqdm>=4.66
 plotly>=5.20
 pulp>=3.0,<4.0
+streamlit>=1.35

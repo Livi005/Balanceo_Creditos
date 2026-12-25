@@ -157,6 +157,9 @@ def valor_educativo_total(df: pd.DataFrame) -> pd.Series:
     Suma ponderada de actividades realizadas por su peso educativo.
     Cada perfil contribuye igual.
     """
+    if "valor_educativo" in df.columns:
+        return df["valor_educativo"]
+    # Resultados históricos: aproximación incompleta por categoría.
     pesos = {a.categoria: a.peso_educativo for a in ACTIVIDADES_POR_ID.values()}
     # Reconstruimos el valor a partir de los conteos por categoría
     # (CP, TC, Feria, Extra, Clase, Meme)
@@ -197,12 +200,13 @@ if __name__ == "__main__":
     vet = valor_educativo_total(df)
     print(f"\nValor educativo total medio: {vet.mean():.3f}")
 
-    # --- 4. Baseline: la primera simulación aleatoria sirve como referencia ---
-    # En la práctica compararíamos contra la distribución ACTUAL del curso,
-    # que aquí aproximamos con el promedio de las 1000 simulaciones aleatorias.
-    baseline = df[metricas].mean().to_dict()
-    df_baseline = pd.DataFrame([baseline] * len(df))
-    comparacion = comparar_con_baseline(df, df_baseline, metricas)
+    # Comparación descriptiva: mejor distribución frente al promedio de búsqueda.
+    # No es una prueba inferencial independiente.
+    mejor = df.iloc[0]
+    comparacion = pd.DataFrame([
+        {"metrica": m, "mejor": mejor[m], "media_busqueda": df[m].mean(),
+         "delta": mejor[m] - df[m].mean()} for m in metricas
+    ])
     comparacion.to_csv(data_dir / "comparacion_baseline.csv", index=False)
-    print("\n=== Comparación contra baseline aleatorio ===")
+    print("\n=== Comparación descriptiva contra búsqueda aleatoria ===")
     print(comparacion.to_string(index=False))
