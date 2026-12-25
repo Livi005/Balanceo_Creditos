@@ -1,3 +1,36 @@
+# Livi / Balanceo de Créditos
+
+**Edición de escritorio para docentes — simulación y asignación de incentivos sin Internet.**
+
+Configura cualquier asignatura, sus actividades y perfiles hipotéticos. Compara la distribución de créditos actual con alternativas encontradas mediante búsqueda aleatoria reproducible. Los valores representan hipótesis de comportamiento, no calificaciones, diagnósticos ni predicciones validadas con estudiantes reales.
+
+## Inicio rápido (Windows)
+
+- Ejecutable autónomo: en la pestaña **Actions**, abre la ejecución exitosa de «Compilar Balanceo de Créditos (Windows)» y descarga el artefacto `Livi_Balanceo_Creditos_Windows`. Descomprime y abre el EXE. No necesita Python para ejecutarse.
+- Desde el código: instala Python 3.12 de python.org (incluye Tcl/Tk), abre la carpeta del repositorio y ejecuta `py -3 lanzar.py`.
+- Para generar el EXE en Windows: ejecuta `construir_windows.bat` (requiere Python e Internet durante la compilación). El resultado queda en `dist/Livi_Balanceo_Creditos.exe`.
+
+## Uso
+
+1. Abre el ejemplo original o pulsa **Nuevo**.
+2. En **Actividades**, define esfuerzo en horas, peso educativo (0 a 1), rango de créditos y créditos actuales. Marca saciedad si esa actividad comparte la penalización progresiva.
+3. En **Perfiles**, define sensibilidad al crédito (α), aversión al esfuerzo (β), penalización por saciedad (γ) y tiempo disponible. Son escenarios hipotéticos.
+4. En **Resultados y optimización**, pulsa **Simular** o elige un objetivo y pulsa **Optimizar**. Se conserva como candidato la distribución actual.
+5. Compara valor educativo, selección, créditos y Gini. Aplica la propuesta si te interesa. Guarda el escenario JSON o exporta los resultados CSV.
+
+## Motor y validación
+
+- Utilidad marginal original: α × créditos / horas − β × horas − γ × número de actividades de saciedad previas (solo si corresponde).
+- Selección voraz, sin repeticiones y dentro del tiempo disponible. Cada actividad tiene un peso específico; el valor educativo suma los pesos de las actividades seleccionadas.
+- La búsqueda respeta límites individuales. Objetivos: valor educativo (maximizar), participación (maximizar cantidad) o equidad (priorizar el menor valor educativo entre perfiles, luego menor Gini). Desempates documentados en `escritorio/motor.py`.
+- Gini de créditos mide desigualdad simulada y no garantiza equidad pedagógica. No hay presupuesto global fijo ni certificado de optimalidad. El resultado es el mejor encontrado según objetivo y semilla.
+- Los perfiles originales se renombran en el ejemplo como tiempo limitado, intermedio y amplio; no etiquetan habilidades reales.
+- Pruebas: `python -m unittest discover -s tests -v`. Interfaz (requiere pantalla): `python -m tests.smoke_gui`.
+
+El motor de escritorio usa solo la biblioteca estándar de Python. Se mantiene debajo la documentación del estudio académico y sus herramientas experimentales (Jupyter, Streamlit e ILP), cuyas dependencias son independientes del ejecutable. Los resultados históricos necesitan regeneración con la metodología revisada.
+
+---
+
 <div align="center">
 
 # 🎓 Balanceo de Créditos en Matemática Numérica
@@ -144,7 +177,9 @@ flowchart LR
 
 ---
 
-## 📊 Resultados principales
+## 📊 Resultados principales (históricos del estudio académico)
+
+> Resultados documentados en la versión inicial; no son resultados validados de la edición de escritorio. La comparación inferencial contra una media replicada fue retirada del pipeline actualizado.
 
 <div align="center">
 
@@ -219,8 +254,8 @@ balanceo-creditos/
 
 ```bash
 # 1️⃣ Clonar el repositorio
-git clone https://github.com/tu-usuario/balanceo-creditos.git
-cd balanceo-creditos
+git clone https://github.com/Livi005/Balanceo_Creditos.git
+cd Balanceo_Creditos
 
 # 2️⃣ Crear entorno virtual (recomendado)
 python3 -m venv venv
@@ -358,12 +393,11 @@ Este proyecto está bajo la licencia **MIT** 📜. Ver el archivo [LICENSE](LICE
 
 <div align="center">
 
-**Tu Nombre** 🧑‍🎓
+**Olivia Mustelier — Licenciada en Ciencias de la Computación**
 
-[![GitHub](https://img.shields.io/badge/GitHub-@tu--usuario-181717?style=flat-square&logo=github)](https://github.com/tu-usuario)
-[![Email](https://img.shields.io/badge/Email-tu@email.com-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:tu@email.com)
+[GitHub: Livi005](https://github.com/Livi005)
 
-Proyecto desarrollado para la asignatura **Modelos de Matemática Aplicada** 📐
+Proyecto inicialmente desarrollado para la asignatura **Modelos de Matemática Aplicada** 📐
 
 </div>
 
