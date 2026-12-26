@@ -31,21 +31,19 @@ def evaluar_distribucion(
 ) -> dict[str, float]:
     """Evalúa una distribución corriendo los 3 perfiles."""
     resultado = {"creditos": creditos}
+    from src.activities import ACTIVIDADES_POR_ID
     suma_ej = 0
+    valor = 0.0
     for nombre, perfil in PERFILES.items():
         seleccion = simular_estudiante(perfil, creditos, rng, ruido)
         resumen = resumir_seleccion(seleccion, creditos)
         for k, v in resumen.items():
             resultado[f"{nombre}_{k}"] = v
         suma_ej += resumen["ejercicios"]
+        valor += sum(ACTIVIDADES_POR_ID[a].peso_educativo for a in seleccion)
     resultado["suma_ejercicios"] = suma_ej
 
-    # Métrica de valor educativo total (ponderada por peso educativo)
-    from src.activities import ACTIVIDADES_POR_ID
-    valor = 0.0
-    for nombre in PERFILES:
-        # Necesitamos volver a simular o guardar la selección; simplificamos:
-        pass
+    resultado["valor_educativo"] = valor
     return resultado
 
 

@@ -1,0 +1,56 @@
+name: Livi Balanceo de Créditos 1.0
+on:
+  push:
+    branches: [main, livi-escritorio, livi-comercial]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: comercial/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - working-directory: comercial
+        run: npm ci
+      - working-directory: comercial
+        run: npm test
+      - working-directory: comercial
+        run: node build-standalone.cjs
+      - name: Verificar interfaz real en Electron
+        working-directory: comercial
+        run: npx electron . --smoke-test
+      - name: Generar ejecutable autónomo x64
+        working-directory: comercial
+        run: npm run pack:win
+      - name: Comprobar arranque del portable generado
+        working-directory: comercial
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path "dist/Livi_Balanceo_Creditos_1.0.0_Windows_x64.exe") -ArgumentList "--smoke-test" -PassThru
+          if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "El portable no terminó" }
+          if ($p.ExitCode -ne 0) { throw "Falló el portable: $($p.ExitCode)" }
+      - name: Compilar paquete de distribución
+        working-directory: comercial
+        shell: pwsh
+        run: |
+          $exe = Get-Item 'dist/Livi_Balanceo_Creditos_1.0.0_Windows_x64.exe'
+          if ($exe.Length -lt 1000000) { throw "Paquete inesperadamente pequeño" }
+          Get-FileHash $exe -Algorithm SHA256 | Format-List | Out-File 'dist/SHA256.txt'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Livi_Balanceo_Creditos_1.0.0_Windows
+          path: |
+            comercial/dist/Livi_Balanceo_Creditos_1.0.0_Windows_x64.exe
+            comercial/dist/Livi_Balanceo_Creditos_Offline.html
+            comercial/dist/SHA256.txt
+          retention-days: 90

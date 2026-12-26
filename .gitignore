@@ -31,3 +31,5 @@ figures/*.png
 *.log
 *.out
 *.toc
+# Livi comercial
+node_modules/
